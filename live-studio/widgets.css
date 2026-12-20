@@ -1,0 +1,35 @@
+#view{aspect-ratio:auto}
+.screen{max-width:calc(100% - 28px)}
+.screen.tall{width:min(calc(100% - 28px),calc(58dvh * var(--ratio)));margin-inline:auto}
+#program{object-fit:contain}#framePicker{color:var(--mint);font-variant-numeric:tabular-nums}
+#widgetControls{display:grid;gap:6px;padding:0 14px 14px}
+#widgetsRun .heading{height:43px}#runLane{width:78px;height:29px;font-size:13px}
+#widgetControls .wxRow{padding:5px 9px 5px 12px;background:#1e2532;border-radius:7px}
+#widgetControls b{font-size:13px}#widgetControls small{color:var(--mint)}
+#widgetControls button{height:28px;font-size:12px;padding:0 9px;background:#141c27}
+.wxRow,.wxFoot{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.wxForm,.wxEntry,.wxAsset,#designBody,#placed{display:grid;gap:12px;min-width:0;align-content:start}
+#designBody{padding:16px}#designBox.wxDesign{width:min(1020px,96vw)}
+#designBox .heading{position:sticky;top:0;background:var(--panel);z-index:2}
+#designBox .wxRow button,#designBox .wxFoot button{height:32px;padding:0 11px;font-size:13px}
+#designError:not(:empty){padding:12px 16px;background:#4f232b;color:#ffd8d8;position:sticky;bottom:0;z-index:4}
+.wxColumns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:20px}
+.wxMenuList{display:grid;gap:10px;max-height:58vh;overflow:auto;scrollbar-width:thin}
+.wxEntry,.wxAsset{padding:12px;background:#10151e;border:1px solid var(--border);border-radius:10px}
+.wxEntry b{color:var(--mint)}
+.wxPreview{border-radius:8px;display:grid;place-items:center;min-height:175px;padding:12px;overflow:auto;
+ background:repeating-conic-gradient(#303845 0 25%,#242b38 0 50%) 50%/24px 24px}
+.wxPreview[data-base=white]{background:#fff}.wxPreview[data-base=black]{background:#121722}
+.wxPreview canvas{max-width:100%;height:auto;max-height:32vh;object-fit:contain}
+.wxFoot{position:sticky;bottom:0;background:var(--panel);padding-top:12px;border-top:1px solid var(--border)}
+.wxFoot small{margin-right:auto}.wxFoot input:not([type=checkbox]){width:138px}
+#designBody .wxRow input:not([type=checkbox]){flex:1;min-width:130px}#designBody .wxRow select{width:140px}
+.wxAssets{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(222px,100%),1fr));min-height:180px;max-height:58vh;overflow:auto}
+.wxAsset{align-content:space-between}.wxAsset img,.wxAsset audio{width:100%;height:84px;object-fit:contain}.wxAsset b,.wxAsset small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#components,.wxChecks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#components button{justify-content:start;height:38px}#components button:before{content:'＋';color:var(--mint)}
+#placed button{height:auto;min-height:36px;justify-content:space-between;gap:6px;background:#111822;border:none}
+#placed b{overflow:hidden;text-overflow:ellipsis}#placed small{color:var(--mint)}#placed{gap:5px}
+#widgetPanel #buildDeck{background:#193833;color:var(--mint);border-color:#37635e}
+#typeSettings input[type=checkbox]{width:34px}.wxChecks .switch{font-size:12px}
+@media(max-width:720px){.wxColumns{grid-template-columns:1fr}.wxFoot{position:static}#framePicker{font-size:11px}.preview .heading{gap:4px}#designBody{padding:12px}.screen{max-width:calc(100% - 16px)}#widgetControls .wxRow{gap:5px}#widgetsRun .heading{gap:4px}}

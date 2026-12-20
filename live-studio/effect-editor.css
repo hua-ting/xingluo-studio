@@ -1,0 +1,16 @@
+#effectEditor{width:100%;background:#213a3e;border-color:#32635e;color:var(--mint);font-weight:600}
+.effectBox{width:min(840px,96vw);transition:opacity .16s}
+.effectBox.testing,.effectBox.testing::backdrop{opacity:.04;pointer-events:none}
+.effectBody{display:grid;grid-template-columns:1fr 1.18fr;gap:23px;padding:17px 21px;max-height:calc(90dvh - 119px);overflow:auto}
+.effectOpts,.effectSide,.efGroup{display:grid;gap:12px;align-content:start;min-width:0}
+.efGroup{gap:7px}.efGroup h3{color:#94efdc}.efGroup label{display:grid;grid-template-columns:86px 1fr 91px;align-items:center}
+.efGroup output{text-align:right;font-size:12px}
+.materialGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.materialGrid button{display:grid;justify-items:center;padding:7px 3px;font-size:12px;gap:3px;height:auto}
+.materialGrid button[aria-pressed=true]{border-color:var(--mint);background:#1a393d;color:var(--mint)}
+.materialGrid canvas{width:clamp(36px,6dvh,66px);height:auto}
+.effectFoot,.efExtra{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.effectFoot{padding:12px 20px;border-top:1px solid var(--border)}
+.efExtra input[type=color]{width:36px;height:30px;padding:0}
+.layerAlign{display:grid;gap:8px}.layerAlignRow{display:grid;grid-template-columns:1fr 1.65fr 1fr;gap:5px}
+@media(max-width:730px){.effectBody{grid-template-columns:1fr;padding:13px}.effectFoot small{display:none}.effectFoot{padding:9px;gap:6px}.effectFoot button{padding:0 8px}.materialGrid{grid-template-columns:repeat(4,1fr)}.efGroup label{grid-template-columns:74px auto 80px}}

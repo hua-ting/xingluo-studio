@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>星落 · 直播工作台</title><link rel="icon" href="data:,"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/panels.css"><link rel="stylesheet" href="/event.css"><link rel="stylesheet" href="/widgets.css"><link rel="stylesheet" href="/release.css">
+<link rel="stylesheet" href="/shell.css"><link rel="stylesheet" href="/effect-editor.css">
+<script src="/materials.js"></script><script src="/model.js"></script><script src="/physics.js"></script><script src="/rules.js"></script><script src="/effects.js"></script><script src="/scene.js"></script>
+<script type="module" src="/app.mjs"></script><script type="module" src="/shell.mjs"></script>
+</head><body>
+<header>
+  <button id="brandHome" class="brand" title="返回星落首页"><i data-i="sparkles"></i>星落</button><small class="release">0.9.2</small>
+  <div id="workspaceModes" role="group" aria-label="操作模式">
+    <button id="starterMode" aria-pressed="false" title="优先显示常用设置和操作提示">新手</button>
+    <button id="proMode" aria-pressed="true" title="展开全部参数和事件工具">专业</button>
+  </div>
+  <div id="projectHistory">
+   <button class="icon" id="projectUndo" title="撤销上一步" aria-label="撤销上一步" disabled><i data-i="arrow-back-up"></i></button>
+   <button class="icon" id="projectRedo" title="重做" aria-label="重做" disabled><i data-i="arrow-back-up"></i></button>
+  </div>
+  <span class="grow"></span><small id="saveState">正在载入项目</small>
+  <button id="meter" title="性能与连接"><span class="dot"></span><span id="meterLabel">运行监控</span></button>
+  <button id="undo" title="重新载入上一次保存的项目"><i data-i="restore"></i>重载</button>
+  <button id="flows"><i data-i="bolt"></i>事件库 <span id="flowCount">0</span></button>
+  <button id="capture"><i data-i="player-record"></i>录制画面</button>
+  <button id="obs"><i data-i="device-desktop"></i><span id="obsLabel">OBS 输出</span></button>
+  <button class="primary" id="save"><i data-i="device-floppy"></i>保存项目</button>
+</header>
+<div id="appRail" role="navigation" aria-label="主导航">
+  <button id="navHome"><i data-i="layout-dashboard"></i>首页</button>
+  <button id="navStudio" aria-current="page"><i data-i="artboard"></i>工作台</button>
+  <div class="railDivider"></div>
+  <button id="navPlay" data-open="tryGames"><i data-i="device-gamepad-2"></i>玩法</button>
+  <button id="navAssets" data-open="library"><i data-i="photo"></i>素材</button>
+  <button id="navPacks" data-open="packs"><i data-i="layers-intersect"></i>模板</button>
+  <button id="navFlows" data-open="flows"><i data-i="bolt"></i>事件</button>
+  <button id="navStats" data-open="history"><i data-i="chart-bar"></i>记录</button>
+  <span class="grow"></span>
+  <button id="navPrefs"><i data-i="settings"></i>设置</button>
+  <button id="navGuide"><i data-i="checklist"></i>指南</button>
+</div>
+<div id="programBar" hidden>
+ <canvas id="program" width="1280" height="720" title="独立播出画面"></canvas>
+ <div><b id="programTitle">播出</b><small id="programStats"></small></div>
+ <span class="grow"></span><button id="take" class="primary">应用当前预览</button><button id="rollback">回滚</button><button id="programReset">重开本局</button><button id="programStop" class="danger">停止输出</button>
+</div>
+<div id="home" hidden>
+  <div class="homeTitle">
+    <div><h1>互动直播工作台</h1><p>先用模拟观众排练，再把画面送到 OBS。</p></div>
+    <button id="homeNew" data-open="addScene" class="primary"><i data-i="plus"></i>新建场景</button>
+  </div>
+  <div class="homeFocus">
+    <section id="feature">
+      <canvas id="previewArt" width="1080" height="760" aria-hidden="true"></canvas>
+      <div class="featureText" aria-live="polite">
+        <div id="featureKicker"></div>
+        <h2 id="featureTitle"></h2>
+        <p id="featureInfo"></p>
+        <div class="featureButtons"><button class="primary" id="homeDemo"><i data-i="player-play"></i>播放演示</button><button id="homePlay">自己玩</button></div>
+      </div>
+      <div id="features" role="group" aria-label="选择玩法"></div>
+    </section>
+    <section id="resume"><div class="heading"><h2>我的场景</h2><span id="sceneCount"></span><span class="grow"></span><button class="light" id="homeOpen">进入工作台<i data-i="arrow-right"></i></button></div>
+      <div id="sceneShelf"></div>
+      <button id="openShare" data-open="packs"><i data-i="file-import"></i>打开模板中心<span class="grow"></span><small>导入 / 导出</small></button>
+    </section>
+  </div>
+  <div class="samplesHeading"><h2>从示例开始</h2><span>点击打开可编辑场景</span></div>
+  <div class="homeSamples">
+    <button data-open="studioDemo"><canvas width="480" height="152" aria-hidden="true"></canvas><strong>直播组件</strong><small>礼物菜单、弹幕与排队</small></button>
+    <button data-open="portraitDemo"><canvas width="480" height="152" aria-hidden="true"></canvas><strong>真人竖屏</strong><small>自带人物视频，无需摄像头</small></button>
+    <button data-open="eventDemo"><canvas width="480" height="152" aria-hidden="true"></canvas><strong>七种事件触发</strong><small>试试看 66 件礼物如何连发</small></button>
+    <button data-open="showcase"><canvas width="480" height="152" aria-hidden="true"></canvas><strong>人脸连击</strong><small>播放示例，跟随人脸运动</small></button>
+  </div>
+  <p class="homeHelp">第一次使用？<button class="light" id="homeHelp">查看入门指南<i data-i="arrow-right"></i></button><a href="/feedback.html" target="_blank" rel="noopener">功能清单与体验反馈 ↗</a></p>
+</div>
+<main id="workspace">
+<aside class="left">
+  <div class="launchpad"><button class="primary" id="tryGames"><i data-i="sparkles"></i>玩法体验</button><button id="packs"><i data-i="layers-intersect"></i>模板中心</button></div>
+  <section><div class="heading"><i data-i="layers-intersect"></i><h2>场景</h2><span class="grow"></span>
+    <button class="icon" id="addScene" title="新建场景"><i data-i="plus"></i></button></div>
+    <div id="scenes" class="list"></div>
+    <div class="tools">
+    <button id="rename"><i data-i="pencil"></i>改名</button><button id="duplicate"><i data-i="copy"></i>复制</button><button id="deleteScene" title="删除当前场景"><i data-i="trash"></i>删除</button>
+    </div>
+  </section>
+  <section><div class="heading"><i data-i="gift"></i><h2>礼物绑定</h2><small id="count"></small><span class="grow"></span><button class="light" id="batchRules">批量</button><button class="icon" id="addRule" title="添加礼物绑定"><i data-i="plus"></i></button></div>
+    <div class="ruleSearch"><input id="findRule" type="search" placeholder="搜索礼物或口令" aria-label="搜索礼物或弹幕口令"><button id="filterRules" aria-pressed="false" title="只看已启用的绑定">已启用</button></div>
+    <div id="rules" class="list"></div><p id="emptyRules" hidden>没有匹配的礼物绑定</p>
+    <button id="resetRuleSearch" hidden>清除筛选</button>
+    <button class="library" id="library"><i data-i="photo"></i>素材库<span class="grow"></span><small id="assets"></small><i data-i="arrow-right"></i></button>
+  </section>
+  <section class="examplePanel"><div class="heading"><h2>示例场景</h2></div>
+    <button id="studioDemo" class="library"><i data-i="layers-intersect"></i>直播组件示例<span class="grow"></span><i data-i="arrow-right"></i></button>
+    <button id="portraitDemo" class="library"><i data-i="video"></i>真人竖屏示例<span class="grow"></span><i data-i="arrow-right"></i></button>
+    <button id="eventDemo" class="library"><i data-i="bolt"></i>七种触发示例<span class="grow"></span><i data-i="arrow-right"></i></button>
+    <button id="showcase" class="library"><i data-i="sparkles"></i>真人互动示例<span class="grow"></span><i data-i="arrow-right"></i></button>
+      </section>
+</aside>
+<div id="leftSizer" role="separator" aria-orientation="vertical" tabindex="0" aria-label="调整左面板宽度" title="拖动调整，双击复原"></div>
+<div class="center">
+  <section class="preview"><div class="heading"><button id="toggleLeft" aria-label="收起场景列表" aria-expanded="true" title="收起场景列表" class="icon"><i data-i="layout-sidebar"></i></button><i data-i="video"></i><h2 id="title">预览</h2><span class="grow"></span>
+    <button id="framePicker" class="light" title="画幅与安全区">1280 × 720</button>
+    <label class="inline"><input type="checkbox" id="guide">轨迹辅助</label>
+    <button class="icon" id="full" title="全屏预览"><i data-i="maximize"></i></button>
+    <button id="toggleRight" aria-label="收起属性面板" aria-expanded="true" title="收起属性面板" class="icon"><i data-i="layout-sidebar"></i></button></div>
+    <div id="inputDock" hidden><span class="sourceFlag" id="inputState">示例视频</span><select id="devices" aria-label="摄像头设备"></select>
+      <button id="refreshCam" class="icon" title="刷新设备"><i data-i="refresh"></i></button>
+      <button id="camera"><i data-i="camera"></i>开启摄像头</button><button id="mock">模拟摄像头</button>
+      <button id="stopCam" class="danger" hidden><i data-i="camera-off"></i>停止输入</button>
+      <label class="inline">镜像<input id="mirror" type="checkbox"></label></div>
+    <div id="viewMask"><div class="screen"><canvas id="view" width="1280" height="720"></canvas><canvas id="overlay" width="1280" height="720"></canvas><span id="loading">正在载入…</span></div></div>
+    <div class="transport">
+      <button id="play" class="icon" title="播放或暂停"><i data-i="player-play"></i></button>
+      <button id="reset" class="icon" title="回到开头"><i data-i="rotate-2"></i></button>
+      <span id="clock">00:00</span><input id="seek" type="range" min="0" step=".05" aria-label="视频进度" hidden><span class="grow" id="spacer"></span>
+      <div id="viewZoom">
+       <button id="zoomOut" class="icon" aria-label="缩小预览">−</button>
+       <button id="zoomReset" class="light" title="恢复适合窗口大小">适应</button>
+       <button id="zoomIn" class="icon" aria-label="放大预览">＋</button>
+      </div>
+      <small id="fps">1280 × 720</small><i data-i="volume"></i><input id="volume" aria-label="音量" type="range" min="0" max="100">
+    </div>
+    <div class="bar"><span id="target">准备中</span><span class="grow"></span><span>投出 <b id="fired">0</b></span><span>命中 <b id="hits">0</b></span><span>躲避 <b id="dodges">0</b></span><span>碰撞 <b id="contacts">0</b></span></div>
+  </section>
+  <section class="sim">
+    <div class="heading"><i data-i="bolt"></i><h2>模拟互动</h2><span class="grow"></span><button id="connect" class="light"><i data-i="broadcast"></i><span id="sdkState">本地模拟</span></button><button id="clear" class="light"><i data-i="refresh"></i>清场</button></div>
+    <div class="starterHint" id="practiceTip"></div>
+    <div id="playDock"><span id="playMode"></span><strong id="roundState"></strong><span class="grow"></span>
+      <button id="startRound" class="primary">开始本局</button><button id="endRound">结束</button>
+      <button id="voteA">投 A</button><button id="voteB">投 B</button><button id="shower">触发星雨</button></div>
+    <div id="arcadeTools" hidden><div id="quickPlay"></div><small id="quickTip"></small></div>
+    <div class="send"><select id="type" aria-label="模拟类型"></select>
+    <input id="message" aria-label="模拟消息" maxlength="80"><input id="qty" type="number" min="1" max="1000000" value="1" aria-label="数量">
+    <button id="moreSim" title="观众、连击、开通和延时">参数</button><button id="send" class="primary">试发</button><button id="sendLive" hidden>发到播出</button></div>
+    <div id="parameters" hidden></div>
+    <div class="shortcuts"><button id="pair">鸡蛋 × 番茄</button><button id="balls">双球对撞</button><button id="demo" hidden>人脸躲避演示</button><span class="grow"></span><small id="waiting">排队 0</small></div>
+    <div class="eventStrip"><button id="history"><i data-i="file-export"></i>消息与队列</button><small id="summary"></small><span class="grow"></span><button id="pauseJobs" class="light">暂停队列</button></div>
+    <div class="bar"><span id="event">选择礼物，发送模拟消息试投</span><span class="grow"></span><button id="log" class="light" title="导出当前场景的投掷记录"><i data-i="file-export"></i>导出记录</button></div>
+  </section>
+  <section id="widgetsRun" hidden><div class="heading"><i data-i="clock-play"></i><h2>组件控制</h2><span class="grow"></span><select id="runLane" aria-label="控制画面"><option value="preview">预览</option><option value="program">播出</option></select><button id="widgetsManage" class="light">编辑组件</button></div><div id="widgetControls"></div></section>
+</div>
+<div id="rightSizer" role="separator" aria-orientation="vertical" tabindex="0" aria-label="调整属性面板宽度" title="拖动调整，双击复原"></div>
+<aside class="right"><section>
+  <nav><button class="chosen" id="ruleTab">投掷</button><button id="layerTab">图层</button><button id="widgetTab">组件</button><button id="gameTab">玩法</button><button id="sceneTab">场景</button></nav>
+  <div id="widgetPanel" class="panel" hidden><h3>添加直播组件</h3><div id="components"></div>
+    <h3>本场景组件</h3><div id="placed"></div>
+    <p>点击组件编辑样式和条件。拖动图层调整位置，角点可缩放。隐藏时仍会计数。</p>
+    <button id="buildDeck">创建一套直播布局</button><button id="widgetSource">复制透明弹幕源</button></div>
+  <div id="layerPanel" class="panel" hidden>
+    <div class="row"><h3>叠加图层</h3><span class="grow"></span><button class="icon" id="undoLayer" title="撤销"><i data-i="arrow-back-up"></i></button><button class="icon" id="redoLayer" title="重做"><i data-i="arrow-right"></i></button></div>
+    <div class="layerAdd"><button id="textAdd"><i data-i="letter-t"></i>文字</button><button id="imgAdd"><i data-i="photo-plus"></i>图片</button><button id="stickerAdd"><i data-i="star"></i>贴纸</button></div>
+    <div class="row"><button class="light" id="layerWidgets">＋ 直播组件</button><span class="grow"></span><button class="light" id="resetPosition">重置位置</button></div>
+    <div id="layerList"></div>
+    <div class="layerOps">
+      <button id="raise" title="上移"><i data-i="arrow-up"></i></button><button id="lower" title="下移"><i data-i="arrow-down"></i></button>
+      <button id="centerLayer" title="居中"><i data-i="layout-align-center"></i></button><button id="cloneLayer" title="复制"><i data-i="copy"></i></button>
+      <button id="dropLayer" title="删除" class="danger"><i data-i="trash"></i></button></div>
+    <fieldset id="properties"><label>图层名称<input id="layerName" maxlength="22"></label>
+      <div id="typeSettings"></div>
+      <div class="two"><label id="xpos"><span>中心 X</span><input type="number" id="lx"></label><label id="ypos"><span>中心 Y</span><input type="number" id="ly"></label></div>
+      <div class="two"><label>宽度<input type="number" id="lw" min="32" max="1280"></label><label>高度<input type="number" id="lh" min="20" max="720"></label></div>
+      <label class="slide">旋转<input type="range" id="la" min="-180" max="180"><output id="laText"></output></label>
+      <label class="slide">不透明度<input type="range" id="lo" min="0" max="100"><output id="loText"></output></label>
+      <label class="switch" id="followRow">跟随人脸<input type="checkbox" id="follow"></label>
+    </fieldset>
+    <p id="layerHint">拖动选框移动图层，拖角点缩放。编辑标记仅在本页显示。</p>
+  </div>
+  <div id="gamePanel" class="panel" hidden>
+    <h3>场景玩法</h3><div id="games"></div>
+    <div id="settings"></div><p id="gameHint"></p>
+    <button id="editGameLayer"><i data-i="stack-2"></i>编辑玩法面板位置</button>
+  </div>
+  <div id="inspect">
+    <div class="row"><strong id="current"></strong><span class="grow"></span><label class="inline">启用<input id="enabled" type="checkbox"></label></div>
+    <div class="two"><label>礼物全名<input id="gift" maxlength="36"></label><label>弹幕口令<input id="chat" maxlength="16"></label></div>
+    <div class="row"><h3>投掷素材</h3><span class="grow"></span><button id="import" class="light"><i data-i="upload"></i>图片 / GIF</button></div>
+    <div id="pickers"></div>
+    <button id="dropGift"><i data-i="photo-plus"></i>拖入图片 / GIF 绑定当前礼物</button>
+    <button id="testRule" class="primary"><i data-i="send"></i>预览试投</button>
+    <button id="skinInfo" class="wide" hidden></button>
+    <div class="two"><label>碰撞效果<select id="kind"></select></label><label>命中音效<select id="audio"></select></label></div>
+    <div class="row sound"><button class="light" id="listen"><i data-i="volume"></i>试听</button><span class="grow"></span><button class="light" id="importSound"><i data-i="music"></i>导入音效</button></div>
+    <hr>
+    <div class="row"><h3>投掷参数</h3><span class="grow"></span><button class="light" id="defaults"><i data-i="rotate-2"></i>重置</button></div>
+    <p class="starterHint">切换到专业模式可调重力、旋转和飞溅效果。</p>
+    <div id="direction"></div><div id="sliders"></div>
+    <label class="switch">发光拖尾<input type="checkbox" id="trail"></label>
+    <button class="wide danger" id="deleteRule"><i data-i="trash"></i>删除绑定</button>
+  </div>
+  <div id="scenePanel" hidden>
+    <button id="frameSettings">画幅与安全区</button>
+    <label class="switch">预览节能<input id="lowPower" type="checkbox"></label>
+    <label>目标模式<select id="mode"></select></label>
+    <div id="facePanel" hidden>
+      <div class="row"><button class="wide" id="videoIn"><i data-i="video"></i>导入人物视频</button><button id="sample">恢复示例</button></div>
+      <p>单人 MP4 或 WebM，最大 96 MB。视频仅本页使用，重新打开后恢复示例。导入时自动停止同步。</p>
+      <div id="tracking"></div>
+    </div>
+    <div id="bgPanel">
+      <label>场景背景<select id="background"></select></label>
+      <button id="importBg" class="wide"><i data-i="upload"></i>导入背景</button>
+      <div class="two"><label>目标 X<input type="number" id="x" min="120" max="1160"></label><label>目标 Y<input id="y" type="number" min="135" max="530"></label></div>
+      <p>开启轨迹辅助，在预览中拖动起点和目标即可定位。</p>
+    </div>
+    <hr>
+    <label class="switch">显示计分与提示<input id="hud" type="checkbox"></label>
+    <label class="switch">透明背景<input id="alpha" type="checkbox"></label>
+      <p>透明模式隐藏底图和人物视频。计分、角色和叠加图层保留。轨迹、选框只显示在编辑器里。</p>
+    <label class="switch">应用到独立播出画面<input id="sync" type="checkbox"></label>
+    <button class="wide" id="output">配置 OBS 输出</button>
+    <hr><h3>项目</h3><p>所有场景一起保存在本机，切换时自动清空飞行物和队列。草稿与播出画面分开，修改后需点击「应用当前预览」。</p>
+    <button id="download" class="wide"><i data-i="file-export"></i>导出场景配置</button>
+    <button id="readConfig" class="wide"><i data-i="file-import"></i>载入场景配置</button>
+  </div>
+</section></aside>
+</main>
+<dialog id="shellGuide" class="releaseBox">
+  <div class="heading"><i data-i="checklist"></i><h2>第一次用星落</h2><span class="grow"></span><button id="dismissGuide" class="icon" aria-label="关闭"><i data-i="x"></i></button></div>
+  <p class="homeHelp"><a href="/feedback.html" target="_blank" rel="noopener">功能清单与体验反馈 ↗</a></p>
+  <div id="guideSteps">
+    <article><b>先看一场互动</b><p>首页选择玩法，点「播放演示」观察模拟礼物、弹幕和计分。演示只在预览里运行。</p><button id="goHomeGuide" class="primary">选择玩法</button></article>
+    <article><b>试投自己的礼物</b><p>选择一个礼物绑定，点投掷素材或拖入图片，再点「预览试投」。可在左上方切换专业模式调更多参数。</p><button id="goGiftGuide">打开投掷设置</button></article>
+    <article><b>布置画面</b><p>「组件」可添加弹幕姬、计时和榜单。进入「图层」拖动位置和缩放。用「模板」打包给朋友。</p><button id="goLayoutGuide">添加直播组件</button></article>
+    <article><b>预览和播出分开</b><p>连接 OBS 浏览器源并应用当前场景后，点「发到播出」才会把模拟消息送给观众。预览缩放不会影响输出分辨率。</p><button id="goOBSGuide">查看输出配置</button></article>
+  </div>
+</dialog>
+<video id="video" hidden muted playsinline preload="auto"></video>
+<div id="toast" role="status" hidden></div>
+<dialog id="designBox"><div class="heading"><i data-i="layers-intersect"></i><h2 id="designTitle"></h2><span class="grow"></span><button id="designClose" class="icon" aria-label="关闭"><i data-i="x"></i></button></div><div id="designBody"></div><p role="alert" id="designError"></p></dialog>
+<dialog id="eventBox" aria-labelledby="eventTitle"><div class="heading"><i data-i="bolt"></i><h2 id="eventTitle"></h2><span class="grow"></span><button class="icon" id="eventClose" aria-label="关闭"><i data-i="x"></i></button></div><div id="eventBody"></div><div id="eventError" role="alert"></div></dialog>
+<dialog id="showroom" class="releaseBox">
+  <div class="heading"><i data-i="sparkles"></i><h2 id="roomTitle">玩法体验</h2><span class="grow"></span><button id="exitRoom" class="icon" aria-label="关闭"><i data-i="x"></i></button></div>
+  <div id="roomBody"></div><p id="roomError" role="alert"></p>
+</dialog>
+<dialog id="healthBox" class="releaseBox">
+ <div class="heading"><i data-i="chart-bar"></i><h2>性能与连接</h2><span class="grow"></span><button id="healthClose" class="icon" aria-label="关闭"><i data-i="x"></i></button></div>
+ <div class="meterBody">
+ <p id="meterMessage" aria-live="polite">正在读取本机状态…</p>
+ <div id="readings"></div>
+ <div class="row"><b>最近 60 次采样</b><span class="grow"></span><small class="mint">预览帧率</small><small style="color:#ffcf8e">主源显示帧率</small></div>
+ <canvas id="meterGraph" width="960" height="134"></canvas>
+ <p>主源显示取首个就绪的完整输出页。合并帧表示传输忙时仅发送最新画面，不代表互动丢失。显示延时不含 OBS 编码与平台传输。</p>
+ <div id="healthLog"></div>
+ <div class="sessionTools"><select id="sessionLength" aria-label="记录时长"><option value="10">10 分钟</option><option value="60">60 分钟</option><option value="120">2 小时</option></select><button id="sessionTrack">开始记录</button><small id="sessionResult">手动记录性能，不发送模拟消息</small></div>
+ <div class="row"><button id="healthRetry">立即重连</button><span class="grow"></span><button id="healthExport">导出运行记录</button></div>
+ </div>
+</dialog>
+<dialog id="dialog"><div class="heading"><h2 id="dialogTitle"></h2><span class="grow"></span><button class="icon" id="close" title="关闭"><i data-i="x"></i></button></div><form id="form"><div id="body"></div><p id="error" role="alert"></p><button type="submit" class="primary wide" id="confirm">确认</button></form></dialog>
+<input type="file" hidden id="file">
+</body></html>

@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>星落 0.9.2 · 功能清单与体验反馈</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0d1018;color:#eff3fd;font:15px/1.65 "Segoe UI","Microsoft YaHei",sans-serif;--line:#303949;--a:#80efd6;--ink:#aebbd0;color-scheme:dark}main,header,nav>div{width:min(1150px,94%);margin:auto}
+header{padding:32px 0 18px}section,summary,.wrap,header>div,nav>div,.meta,.ops,footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.logo{font-weight:700;letter-spacing:2px}.logo svg{width:29px;color:var(--a)}.logo small{border:1px solid var(--line);color:var(--ink);padding:1px 8px;border-radius:6px;letter-spacing:0;font-weight:400}
+h1{font-size:clamp(24px,3vw,35px);line-height:1.4;margin:18px 0 5px}p{margin:5px 0 10px;color:var(--ink)}b,em{font-style:normal;color:var(--a)}.grow{flex:1}a{color:var(--a)}h2{font-size:17px;margin:0}
+button,input,select,textarea{font:inherit;font-size:14px;color:inherit;background:#121924;border:1px solid #354256;border-radius:8px;padding:7px 11px;min-width:0;max-width:100%}button,select,summary{cursor:pointer}button:hover,input:focus,textarea:focus,select:focus{border-color:var(--a)}button.primary{background:var(--a);color:#0c2725;font-weight:650}button.active{background:#203c40;color:var(--a);border-color:#44786f}button:disabled{opacity:.6;cursor:default}
+small,.muted{font-size:13px;color:var(--ink)}.meta{margin-top:17px}.meta input{max-width:210px}.meta #device{flex:1;min-width:210px;max-width:none}
+nav{background:#111722f5;position:sticky;top:0;z-index:2;border-block:1px solid var(--line);backdrop-filter:blur(10px)}nav>div{padding:12px 0}#find{flex:1;min-width:135px}progress{vertical-align:middle;accent-color:var(--a);width:110px;height:10px}
+main{padding:13px 0 65px}.wrap{justify-content:space-between;margin-bottom:12px}article,details,.closing{border:1px solid var(--line);background:#151c29;border-radius:12px;margin:9px 0}article{display:grid;grid-template-columns:minmax(0,1fr) auto;padding:17px 20px;gap:10px 22px}article[data-issue=true]{border-color:#8f6548}
+h3{font-size:16px;margin:0 0 5px}code{color:var(--a);font-size:14px;padding-right:12px}.tech,.module{margin-left:10px;font-size:12px;font-weight:400;color:#b8c9e0}.tech{border:1px solid #394359;border-radius:5px;padding:1px 6px;white-space:nowrap;display:inline-block}
+.desc{color:#dfe6f3;font-size:14px}.goal{color:var(--ink);font-size:14px}.ops{align-self:center}.notes{grid-column:1/-1;display:flex;gap:14px;align-items:start}.notes textarea{flex:1;min-height:76px}textarea{width:100%;resize:vertical}summary{padding:12px 18px;list-style:none;font-weight:600}summary:before{content:'＋';color:var(--a)}details[open]>summary:before{content:'−'}details p{padding:0 18px 14px;margin:0;font-size:14px}.closing{padding:18px;margin-top:20px}.closing textarea{margin-top:10px}footer{padding:12px 0}#saveError,#msg{color:#ffce8a}#msg{overflow-wrap:anywhere}#st{font-weight:500}#report{border-left:3px solid var(--a);padding:7px 12px}#issues{color:#ffcb90}[hidden]{display:none!important}
+@media(max-width:890px){article{grid-template-columns:1fr}.ops select{flex:1}.notes{flex-wrap:wrap}.notes textarea{flex-basis:100%}nav{position:static}.meta input{flex:1}.wrap{gap:4px}header{padding-top:18px}}
+@media print{body{background:white;color:black;--a:#183b33;--ink:#33475a}nav,.meta,.logo,footer,button,details{display:none}article,.closing{background:white;break-inside:avoid;padding:8px}.desc,.module,.tech,select,textarea{color:black;background:white}}
+</style></head><body>
+<header>
+<div class="logo"><svg viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="m12 3 2.5 8.5L23 14l-8.5 2.5L12 25l-2.5-8.5L1 14l8.5-2.5Z M24 2v7M20.5 5.5h7M24 19v9M19.5 23.5h9"/></svg>星落 <small>0.9.2</small><span class="grow"></span><a href="http://127.0.0.1:31962/?welcome" target="_blank" rel="noopener"><small>打开本机工作台 ↗</small></a></div>
+<h1>功能清单与体验反馈</h1>
+<p>第一次来，先走「快速体验」。每步选一个感受，遇到卡点就停下来写一句。只试几项也能交反馈。</p>
+<div class="meta"><input id="alias" aria-label="体验者代号" maxlength="30" placeholder="体验者代号（选填）"><input id="device" aria-label="使用环境" maxlength="140" placeholder="使用环境（选填，如 Windows 11 / Edge / 笔记本）">
+<button id="read">查看他人反馈</button><input type="file" accept=".json" id="open" hidden>
+<button id="return" hidden>回到我的记录</button><button class="primary" id="export">导出反馈 JSON</button></div>
+<p id="report" hidden></p><small id="saveError" role="status"></small>
+</header>
+<nav><div><button id="short" class="active">快速体验</button><button id="all">全部功能</button>
+<select id="group" aria-label="功能模块"><option value="">所有模块</option></select>
+<select id="filter" aria-label="体验状态"><option value="">全部状态</option><option value="issues">只看问题和建议</option></select>
+<input id="find" type="search" placeholder="搜索功能、步骤或编号" aria-label="搜索功能">
+</div></nav>
+<main>
+<div class="wrap"><span id="st" aria-live="polite"></span><span><progress id="progress" max="1" value="0"></progress>　<small id="done"></small>　<small id="issues"></small></span></div>
+<details><summary>怎么填写？每项后面的技术标记是什么意思？</summary>
+<p>先将整个体验包解压并运行「双击启动星落.cmd」。工作台和清单可以并排打开，不用登录、开播、连摄像头或安装 OBS。没有相应设备的项目选「跳过」。请用测试素材，修改或删除前先复制场景。<br>
+<b>浏览器</b> 表示对应流程做过浏览器模拟，<b>逻辑</b> 表示有相关代码测试，<b>视频模拟</b> 用本地视频代替摄像头，<b>OBS 短录</b> 表示录制中涉及该功能，<b>离线 SDK</b> 用本地 SDK 搭配模拟宿主，<b>体验包</b> 表示在解压包上核过对应流程。标记只涵盖抽测环节，不表示每种组合均通过。<br>
+<b>待专项</b> 仅核对实现和入口，<b>需设备</b> 还需实际硬件。直播间真实收件、账号权限、商城、付费会员、云同步均不在此版体验范围。这里的「开通」是模拟互动类型。<br>
+记录尽量暂存在当前浏览器，清理浏览数据、换浏览器、改文件位置或切换在线和离线清单都可能读不到。完成后请点「导出反馈 JSON」把文件交给邀请人。可用「查看他人反馈」只读查看导出的报告，自己的记录不会被覆盖。</p></details>
+<div id="list"></div>
+<div class="closing"><h2>最后想说什么？</h2>
+<textarea id="overall" rows="3" maxlength="3000" placeholder="第一次不知道下一步点哪里？哪一项愿意直播时用？如果只改一件事，你最希望是什么？"></textarea>
+<small>请勿填写手机号、账号凭据、观众资料或推流密钥。只保存你主动填写的文字和选择，不上传文件。</small>
+<footer><button id="finish" class="primary">导出反馈 JSON</button><button id="csv">导出全部清单 CSV</button><span class="grow"></span><small id="msg" role="status"></small></footer></div>
+</main>
+<script type="text/plain" id="rows">
+@A 进入与操作
+解压启动|解压整个 ZIP，运行「双击启动星落.cmd」并保留窗口|看到首页。若浏览器没自动打开，按说明输入本机地址|包
+首页选玩法|依次点四枚玩法卡，再选「星云守卫 → 播放演示」|插画和规则随选择变化，预览出现模拟攻击|测
+我的场景|首页 → 我的场景 → 月夜接星喵|能找到已有场景，回首页后当前场景置顶|测
+示例入口|首页下方打开直播组件、真人竖屏、七种事件触发或人脸连击|示例可编辑，再次进入可继续操作|测
+新手与专业|工作台左上切换两种模式|新手收起部分参数，专业显示完整设置，刷新记住选择|测
+侧栏与指南|依次找玩法、素材、模板、事件、记录、设置和指南|不同入口抵达相应面板，指南可直接跳到功能|测
+面板宽度|宽屏下拖动两条分隔线，双击还原|拖动改变编辑空间，双击恢复默认宽度|测
+收起面板|点击预览上方两侧的收起按钮，再展开|画面获得更多空间，仍能找回两边的设置|测
+缩放和适应|预览下方点加减再点百分比|放大能查看细节，适应后显示全图，输出尺寸不变|测
+窗口与全屏|调整窗口宽度，尝试全屏后按 Esc|主要按钮可到达，小屏可以纵向滚动|测
+保存和退出|保存项目，关闭网页后再关启动窗口，重开同一份程序|上次正式保存的场景和绑定仍在|包
+@B 场景与项目
+创建与切换|首页新建场景，或点左侧场景旁的加号|新场景出现在列表，切场后各自设置独立|测
+复制、改名、删除|复制一个测试场景，改名后只删除副本|原场景保留，重名有提示，至少保留一个场景|测
+目标模式|场景 → 目标模式，切换接星喵、固定靶点、人脸追踪|三种目标清晰，追踪模式能看到人物|测
+背景与透明层|场景中导入测试背景，再打开透明模式|透明时隐藏底图和人物视频，保留叠加内容|测
+提示与音量|场景中切换显示计分，预览下调节音量|画面信息和音量符合设置|测
+画幅预设|点画面上方分辨率，在横屏、竖屏、方形、4∶3 间切换|画面比例改变，可选择自动排布组件|测
+自定义尺寸|将画幅设为 1200 × 800，再试奇数宽度|有效尺寸能应用，无效宽高有明确提示|测
+安全区|打开画幅与安全区，移动标题到边缘|辅助线只在编辑器显示，可协助避开边缘|测
+项目撤销、重做|改一种材质或拖入 GIF，再用顶部双箭头或 Ctrl+Z、Ctrl+Y|回退和重做能找回两次状态，输入框仍能正常编辑|测
+暂存与恢复|新建测试场景，等「已暂存草稿」后刷新并选择恢复|能找回未保存的修改，仍需点保存项目|测
+放弃与重载|在测试副本修改后点重载，确认或取消|取消保留修改，确认回到上一次保存并停同步|测
+写入冲突|两个窗口同时修改同一份项目，依次保存|后保存的旧版本会收到冲突提示|逻
+旧版读取与备份|技术侧使用隔离的旧版项目数据|读取旧格式，另存 0.9.2。主文件损坏可尝试读取上一版|逻
+场景配置 JSON|场景 → 导出场景配置，在同一素材库中载入|保留绑定与参数，跨电脑分享素材请使用模板|测
+@C 礼物与素材
+绑定礼物和口令|在月夜接星喵中新建或选中绑定，填写礼物全名和弹幕口令|按名称或口令试发能触发对应投掷，重名会提示|测
+搜索与筛选|左侧输入礼物名或口令，切换已启用，清除筛选|只保留符合条件的绑定，无匹配时可以重置|测
+停用与删除|停用测试绑定再试发，随后恢复或删除副本|停用不再触发，删除前注意关联规则|测
+批量改绑定|礼物绑定 → 批量，勾选多条改尺寸或启用状态|选中项一并更新，未选中项保持原值|测
+快速换外观|在投掷页试选鸡蛋、番茄、弹力球、星星、爱心、礼盒|左侧缩略图和试投画面反映选择|测
+拖入图片或 GIF|把一张自己的 PNG、JPG、WebP 或 GIF 拖到投掷面板，点预览试投|绑定当前礼物，能看到图片或动图|测
+音效与试听|专业模式选择碰撞原声、静音或导入音效，点试听|音色能区分，自定义声音可复用|测
+批量入库|素材 → 批量导入多张图片、GIF 和音效|素材可再次选择，同一文件不会重复占位|测
+分类与查找|在素材库批量分类，按名称、格式或分类查找|能快速缩小列表，选中数准确|测
+素材复用|素材库中试投、绑定或加到图层|试投不永久改变绑定，确认绑定后生效|测
+清理闲置|在测试素材库选中不再使用的素材，点删除闲置项|引用中的文件受到保护，闲置项可删除|测
+@D 投掷与特效
+试投|工作台 → 选礼物 → 投掷 → 预览试投|只看效果，不消耗真实礼物，也不发往播出|测
+方向与轨迹|专业模式切换左右、交替、上方，打开轨迹辅助|投掷从预期方向出发，辅助线能帮助预判落点|测
+拖动起点和靶心|在固定靶点场景打开轨迹辅助，拖动画面上的控制点|起点和瞄准点改变，试投落点与预览相符|测
+常用参数|修改尺寸、飞行时间、连发间隔，试发多件礼物|大小、速度、节奏有可辨别差异|测
+重力与旋转|专业模式调整重力、水平瞄准、旋转和拖尾|弧线、瞄准偏移和旋转随设置变化|逻
+碰撞类型|切换鸡蛋碎裂、番茄爆浆或弹力反弹，调飞溅量或弹力|命中表现与碰撞选择一致|逻
+空中互撞|模拟互动 → 鸡蛋 × 番茄，再点双球对撞|前者碎裂，后者弹开，拦截不会算目标命中|逻
+切换材质|投掷 → 材质与特效，选西瓜，先试投再应用|弹窗暂时让出画面，取消保留原绑定，应用后生效|测
+外观与材质分开|已有图片的绑定中点保留现有图片外观，改材质|图片保持，碰撞按新材质处理|测
+质量和摩擦|改变质量或摩擦后对比互撞、反弹|互撞动量和滑动距离有差异|逻
+风力和阻力|修改横向风力、空气阻力和随机弧度|路径可变，静止目标的预定落点不变|逻
+粒子数量和大小|修改粒子基数、碎片大小、扩散速度、持续时间|碎片疏密和寿命变化，最终消退|逻
+触发概率|特效概率分别设为 0% 和 100% 试投|关闭特效仍可计命中|逻
+震动与飘字|设置画面震动和飘字数值再试投|视觉反馈变化，飘字不修改实际游戏得分|录
+贴附与颜色|切换保留命中贴附，改色再点原色|可控制残留及颜色，恢复原色后显示默认外观|测
+恢复默认|分别在特效窗口和投掷页使用重置|能理解各按钮会影响哪些参数|测
+@E 15 种投掷物
+鸡蛋|材质与特效 → 鸡蛋 → 试投效果|辨认碎壳和蛋液，观察遮挡|逻
+番茄|材质与特效 → 番茄 → 试投效果|观察果汁飞溅和消散|逻
+弹力球|材质与特效 → 弹力球 → 试投效果|看反弹方向和节奏|逻
+西瓜|材质与特效 → 西瓜 → 试投效果|能否分清果肉、瓜皮和种子|录
+水球|材质与特效 → 水球 → 试投效果|水滴的扩散是否自然|逻
+奶油蛋糕|材质与特效 → 奶油蛋糕 → 试投效果|奶油残留时间是否影响观看|逻
+砖头|材质与特效 → 砖头 → 试投效果|碎块和震动是否太重|逻
+平底锅|材质与特效 → 平底锅 → 试投效果|旋转与回弹是否清楚|逻
+雪球|材质与特效 → 雪球 → 试投效果|浅色碎屑是否看得清|录
+兔子玩偶|材质与特效 → 兔子玩偶 → 试投效果|飞行和弹跳是否符合轻软质感|录
+羽毛|材质与特效 → 羽毛 → 试投效果|轻飘感和飞行速度是否协调|逻
+炸弹|材质与特效 → 炸弹 → 试投效果|爆炸和震动是否过强|录
+爱心|材质与特效 → 爱心 → 试投效果|形状和飞溅颜色是否协调|逻
+极光水晶|材质与特效 → 极光水晶 → 试投效果|晶体碎片能否辨认|逻
+星糖甜甜圈|材质与特效 → 星糖甜甜圈 → 试投效果|轮廓及碎片是否清楚|逻
+@F 人物与追踪
+无摄像头体验|首页 → 人脸连击，播放人物视频并点击开始本局和试发|不接摄像头也能看到投掷和跟随|模
+竖屏排练|首页 → 真人竖屏，播放后试发|人物、计时和消息区域可读|模
+本地视频|人脸追踪 → 场景 → 导入单人 MP4 或 WebM，最大 96 MB|输入只在当前页面使用，可切回内置示例|测
+播放控制|人物视频播放、暂停、拖动进度、重播|定位后能继续排练|测
+模拟摄像头|选择人脸挑战 → 模拟摄像头 → 停止输入|内置视频变成实时输入，停用后释放|模
+硬件摄像头|有设备且愿意授权者可试开启、选设备、停止|独立授权，停止后设备应释放，没设备请跳过|设
+拒绝与断开|模拟拒绝权限、输入中断或切换场景|有提示，轨道释放，避免误发旧画面|模
+镜像|人物输入时切换镜像|左右方向变化，特效仍能对准|模
+命中、躲避和丢失|内置示例 → 人脸躲避演示，观察人物移动|按到达时位置判定，离开画面后不会继续贴旧脸|逻
+跟随贴附|在人脸模式试投鸡蛋或番茄|残留随脸部位置、大小和角度变化并逐渐消退|模
+@G 图层编辑
+文字图层|图层 → 添加文字并改内容|标题可见，文字大小与画面协调|测
+图片和动图层|图层添加图片或从素材库加入 GIF|素材可定位、缩放和隐藏|测
+贴纸与跟随|添加贴纸，调整跟随、人脸偏移和角度|能贴在想要的位置，失去跟踪后隐藏|模
+图层顺序|选中图层后上移、下移、复制或删除|遮挡顺序正确，副本独立|测
+显隐与锁定|分别点击眼睛和锁图标|隐藏后画面不显示，锁定后不会误拖|测
+拖拽和缩放|在画布拖动图层，拉角点等比缩放|位置和尺寸随手柄更新|测
+自动吸附|打开吸附，靠近中心、边缘、安全区或另一个图层|对齐线清楚，按住 Alt 可自由放置|测
+方向微调|拖动时按 Shift，选中画布后按方向键或 Shift 加方向键|可锁轴移动，键盘一步 1 或 10 个布局单位|测
+快捷对齐|在图层面板分别试左、中、右和上、中、下|相对画布快速摆正|测
+精确属性|编辑坐标、宽高、旋转和不透明度|数值与预览相符|测
+图层撤销与重做|用图层页自己的按钮回退和重做|可改回本次图层操作，区别于顶部项目历史|测
+重排及玩法面板|点击重置位置或玩法中的编辑玩法面板位置|可重新放置玩法面板|测
+@H 八种玩法
+自由投掷|月夜接星喵 → 模拟互动 → 选礼物或输入绑定口令试发|可直接试投，无需完成任务|测
+限时连击|人脸连击或玩法 → 限时连击，设置时长和连击目标|连续命中累积，未命中打断，达到目标后结算|模
+弹幕对决|玩法 → 弹幕对决，开始后用 A、B 或绑定礼物投票|两侧分数独立，结束有胜负或平局|测
+流星雨|玩法 → 流星雨，开始后输入口令或绑定礼物|星雨出现，短时间重复触发受限|测
+星云守卫|首页 → 星云守卫 → 自己玩，点口令攻击、点赞和礼物|护盾扣减，打完可看伤害贡献，能看懂胜负|测
+争分夺秒|首页 → 争分夺秒 → 自己玩，点加油与多件礼物|计分和延时一起变化，加时有上限|测
+星愿奇遇|首页 → 星愿奇遇 → 自己玩，隔几秒抽取|能看懂冷却、加时、星尘、双倍或星雨，单笔只抽一次|测
+双星争霸|首页 → 双星争霸 → 自己玩，试选 A 或 B 再送礼|每人每局只得一次入队分，同局锁队，分数按队累积|测
+开局与结束|预览下方开始、结束、重开，或选择自动演示|知道怎样停止、重新开始以及何时结算|测
+玩法管理|右侧玩法页启停或切换玩法，编辑时长、口令、阵营名、目标和权重|设置能保存，切换或改规则会重置本局|测
+演示与手动参与|从任一新玩法的自动演示切换到自己玩|能分清演示和手动模拟，演示只在预览运行|测
+@I 直播组件
+套用示例|首页 → 直播组件，向预览试发礼物或点赞|多个组件同时响应，文字和角色不互相挡住|测
+礼物菜单|组件 → 礼物菜单，自动加入新绑定或手动同步|名称、图标和口令与配置一致|录
+菜单编辑器|制作礼物菜单，新增、重排、改图标、副标题、列数、样式和底色|能预览并独立应用菜单，手动配置不会无故丢失|测
+导出透明菜单|菜单编辑器 → 导出 PNG|得到可在外部复用的图片|测
+弹幕姬|切换滚动列表与横向飘屏，调头像、条数和关键词|符合条件的消息出现，速度和遮挡能接受|测
+加播倒计时|设置起始秒数、事件来源、增减秒数，再暂停、继续或手动加减|倒计时按动作变化，到零后也能加时|测
+计数挑战|添加组件，设置目标与统计来源后连续试发|进度逐步达到目标，重复消息不会二次计算|测
+点赞榜|换两位模拟观众分别点赞|点赞按人汇总，顺序和显示人数符合设置|测
+心愿单|设置目标礼物和数量，分别发符合与不符合的礼物|只统计指定礼物，显示进度|录
+排队助手|发「排队」后换观众再发，尝试置顶、移除、下一位|同一人不会重复报名，能看清叫号和顺序|测
+礼物历史|添加礼物历史，试发两种礼物|看到最近礼物、昵称和数量|测
+事件队列组件|添加事件队列，触发带等待的规则|画面显示待执行任务，便于解释排队情况|测
+互动统计|添加互动统计并分别试发点赞、礼物和弹幕|各项计数分开显示|测
+动态文字|编辑变量、关键词和消息来源，试弹出、上浮或打字机|文案替换正确，不合条件的消息不显示|测
+样式与位置|调整主题、字号、底色强度、行数，到图层拖动组件|横竖屏都能找到合适布局|测
+分区控制|组件控制切换预览或播出，尝试单个重置和暂停|只影响选择的画面，隐藏组件仍可统计|测
+@J 事件、模拟与规则
+礼物|首页 → 七种事件触发，试发 66 件已绑定礼物|完整统计件数，合并动画，避免长时间占屏|测
+弹幕|事件库设置全词或包含，用不同句子试发|只有匹配的消息触发|测
+点赞|连续点赞，设置单笔或累计档位|符合数量条件时触发|测
+关注|使用示例规则后试发关注|显示欢迎文字和对应动作|测
+入场|试发入场，修改昵称后重试|欢迎内容使用本次昵称|测
+开通|参数里改身份和周期后试发开通|区分会员、守护等类型与周期|测
+热键|启用示例快捷键，退出输入框后按 F8|工作台获得焦点时触发，编辑文字时避免误触|测
+模拟观众|参数 → 换一位观众，编辑 ID、昵称、头像、等级、身份或单件价值|可模拟多位观众，不使用真实账号|测
+连击数量|参数中切单笔、增量、累计或待核，新连击后重试|跨笔累计只取新增值，待核数据只记日志|逻
+防重与时序|复用消息编号，测试随机试发、延迟试发和取消定时|重复消息不重复记账，定时动作可取消|测
+事件库管理|新建、套用示例、复制、改名、搜索、筛选、停用、删除|能辨认和选择要编辑的规则|测
+条件与档位|对礼物或点赞选至少、等于档位、首次跨档|命中条件才执行，跨档不会重复|逻
+人群过滤|限定观众 ID、粉丝等级、身份后换观众试发|条件同时满足才会生效|逻
+优先级与冷却|配置优先级和个人或全局冷却|同名事件按优先级处理，同一人刷屏受限|逻
+动作编排|给规则依次添加文字、等待、投掷、声音、玩法或清等待项|动作按设置执行，可调整顺序和移除|测
+变量替换|文字中选昵称、数量、弹幕或礼物等变量|内容按本条消息变化|逻
+循环、间隔与并行|设置循环次数和间隔，开关立即执行|等待、循环与并行的节奏可预测|逻
+玩法联动|开始对应玩法后用事件加票、触发星雨、加分、攻击或抽取|只影响匹配玩法，错误玩法有原因提示|逻
+单条试跑|编辑事件后点单条试跑，再应用到预览并保存|试跑可以检查动作，保存后重开规则仍在|测
+聚光岛模拟入口|有聚光岛环境时按本机挂件接入，配置消息去向及数量口径|本轮只用本地 SDK 和模拟宿主核对，没有进入真实房间|桥
+@K 消息与排队
+查看收件记录|记录 → 分别查看工作台预览和播出|两个画面记录分开，显示数量及处理结果|测
+过滤与详情|按类型过滤、翻页、展开记录，切换时间、头像、粉丝等级|能判断收到、忽略、重复或失败原因|测
+暂停、恢复与取消|触发一组动作后暂停，取消单项、清等待或取消全部|能分清等待中和执行中，恢复不重复执行|测
+新场次与清历史|在测试场景使用新场次或清除历史|操作范围清楚，统计和去重按场次隔离|逻
+导出执行日志|记录 → 导出执行日志，或预览下方导出记录|能保留排查信息，分享前检查敏感内容|测
+回放|导出测试回放，再载入到预览|按顺序快速注入预览，观众标识替换，弹幕正文仍保留|测
+高峰保护|技术侧模拟大量事件，观察合并、过期与限流|队列和历史有上限，降低动画量时保留收件统计|逻
+@L 模板分享
+导出当前场景|模板中心 → 当前场景 → 导出模板|产生 .xingluo 文件，包含引用的素材、规则和绑定|包
+导出全部场景|模板中心选择整个项目再导出|可带走多场景，不附本地人物视频、摄像头或运行记录|包
+追加模板|另一份测试项目的模板中心选择可信文件，确认追加|原场景保留，同名自动区分，保存项目后保留|包
+整套载入|只在空白测试项目选择作为整套项目载入|明确提示替换当前草稿，保存前仍能撤回|包
+文件检查|技术侧验证损坏、超限、缺素材、重复导入|拒绝损坏数据，已存在的相同素材不重复入库|逻
+@M 画面与 OBS
+本地录制|工作台顶部录制画面，几秒后停止并播放下载文件|得到能播放的画面，无需 OBS|包
+独立输出预览|OBS 输出 → 打开独立输出预览，回工作台启用独立播出|可以用另一页看最终画面，不需要推流|测
+OBS 浏览器源|已有 OBS 时添加页面提供的浏览器源，尺寸与画幅一致，30 帧|能看到画面及音效，本轮短录 1280 × 720|录
+预览隔离|连接输出后先试发，再点发到播出|试发留在预览，发到播出的模拟消息进入节目画面|测
+应用和回滚|修改布局后应用当前预览，再回滚|画面切换可控，同场景重新应用保留组件计数|测
+重开和停止|播出条选择重开本局，再停止输出|重开重置当局，停止后不再同步新内容|测
+透明互动层|将透明互动层应用到独立输出，在其他底图上查看|人物和背景隐藏，叠加内容可见|测
+独立透明弹幕|使用输出面板的独立弹幕源地址|只显示弹幕，不带其他图层与重复声音|测
+消息路由|OBS 输出里设置聚光岛模拟器和热键的目标画面|消息去向清楚，未启用播出时回预览|桥
+人物画面合成|在模拟摄像头下同步，切换或停止输入|输出收到合成画面，结束时旧输入中断|模
+输出恢复|关闭再重新打开独立输出页|在重连窗口内恢复画面，保留计数|测
+@N 运行与反馈
+性能与连接|顶部带圆点的状态按钮，查看帧率、延迟、队列、错误与内存|能判断是否有输出和明显停顿|测
+手动采样|选择 10、60 或 120 分钟，开始、结束或导出运行记录（本轮实测 10 分钟）|可以保留诊断采样，选择时长本身不会发送消息|测
+预览节能|在场景面板切换预览节能|预览降低刷新频率，留意是否误以为卡顿|测
+反馈表|勾选体验结果，写一句最困惑的地方，再导出反馈|JSON 可回看，可导出表格，填写内容不会自动上传|包
+启动失败与退出|观察启动错误或保存后关闭程序|若无法启动也可双击包内清单，记录看到的文字|界
+</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const labels=['未体验','顺手','有点困惑','遇到故障','有建议','跳过'],priority=['未定影响','轻微','影响操作','无法继续'];
+const tech={测:'浏览器',录:'OBS 短录',逻:'逻辑',模:'视频模拟',界:'待专项',设:'需设备',桥:'离线 SDK',包:'体验包'};
+const groups={},items=[],version='0.9.2',key='xl.feedback.'+version;
+let g,n;
+for(const line of $('rows').textContent.trim().split('\n')){
+ if(line.startsWith('@')){
+   g=line[1];n=0;groups[g]=line.slice(3);$('group').add(new Option(g+'　'+groups[g],g));continue;
+ }
+ const [name,path,goal,t]=line.split('|');
+ items.push({id:g+String(++n).padStart(2,'0'),group:groups[g],name,path,goal,verified:tech[t]});
+}
+const quick=['A01','A02','H05','A03','D01','D08','B09','F01','I01','A11'];
+const byId=new Map(items.map(i=>[i.id,i])),options=(el,list)=>list.forEach(label=>el.add(new Option(label,label)));
+options($('filter'),labels);
+$('all').textContent='全部功能 · '+items.length;
+$('short').textContent='快速体验 · '+quick.length;
+let short=true,review=false;
+const initial=()=>({version,alias:'',device:'',overall:'',answers:{}});
+const issue=r=>['有点困惑','遇到故障','有建议'].includes(r?.status);
+function valid(d){
+ if(!d||d.version!==version||!d.answers||Array.isArray(d.answers)||typeof d.answers!=='object')throw Error('需要星落 '+version+' 导出的反馈 JSON');
+ const v=initial();
+ for(const k of ['alias','device','overall']){
+   if(typeof d[k]!=='string'||d[k].length>$(k).maxLength)throw Error('反馈信息有误');
+   v[k]=d[k];
+ }
+ for(const [id,x] of Object.entries(d.answers)){
+   if(!byId.has(id)||!labels.includes(x?.status)||!priority.includes(x?.impact)||typeof x.note!=='string'||x.note.length>2000)throw Error('反馈项格式有误');
+   v.answers[id]={status:x.status,impact:x.impact,note:x.note};
+ }
+ return v;
+}
+let mine=initial();
+try{const data=localStorage.getItem(key);if(data)mine=valid(JSON.parse(data))}
+catch{$('saveError').textContent='当前无法读取暂存，请及时导出 JSON。'}
+let form=mine;
+const answer=id=>form.answers[id]||{status:labels[0],impact:priority[0],note:''};
+function counts(){
+ const all=Object.values(form.answers),base=short?quick.map(x=>byId.get(x)):items.filter(x=>!$('group').value||x.id[0]===$('group').value);
+ const done=base.filter(i=>answer(i.id).status!==labels[0]).length;
+ $('progress').max=base.length;$('progress').value=done;
+ $('done').textContent='已标记 '+done+' / '+base.length;
+ $('issues').textContent='全表问题与建议 '+all.filter(issue).length;
+}
+function save(){
+ if(review)return;
+ counts();
+ try{localStorage.setItem(key,JSON.stringify(form));$('saveError').textContent='';$('msg').textContent='已暂存到本机，记得导出'}
+ catch{$('saveError').textContent='本机暂存不可用，请在关闭前导出 JSON。'}
+}
+const el=(tag,cls='',str='')=>{const node=document.createElement(tag);node.className=cls;node.textContent=str;return node};
+function row(item){
+ const {id,name,group,path,goal,verified}=item,r=answer(id);
+ const article=el('article'),info=el('div'),h=el('h3');
+ article.id=id;h.append(el('code','',id),document.createTextNode(name),el('span','module',group),el('span','tech',verified));
+ info.append(h,el('div','desc',path),el('div','goal',goal));
+ const ops=el('div','ops'),select=el('select'),toggle=el('button','','写反馈');
+ options(select,labels);select.value=r.status;select.disabled=review;select.setAttribute('aria-label',id+' 体验结果');
+ const notes=el('div','notes'),impact=el('select'),note=el('textarea');
+ options(impact,priority);impact.value=r.impact;impact.disabled=review;impact.setAttribute('aria-label',id+' 影响程度');
+ note.maxLength=2000;note.readOnly=review;note.value=r.note;note.setAttribute('aria-label',id+' 反馈');note.placeholder='我想做什么 → 点了哪里 → 实际发生了什么？也可以只说感受。';
+ function open(on){notes.hidden=!on;toggle.textContent=on?'收起':review?'查看反馈':r.note?'看反馈':'写反馈';toggle.setAttribute('aria-expanded',String(on));article.dataset.issue=issue(r)}
+ function update(){if(review)return;Object.assign(r,{status:select.value,impact:impact.value,note:note.value});form.answers[id]=r;save()}
+ select.onchange=()=>{update();article.dataset.issue=issue(r);if(issue(r))open(true);else if(!r.note)open(false)};
+ impact.onchange=update;note.oninput=update;toggle.onclick=()=>{open(notes.hidden);if(!notes.hidden&&!review)note.focus()};
+ open(issue(r)||!!r.note);ops.append(select,toggle);notes.append(impact,note);article.append(info,ops,notes);return article;
+}
+function render(){
+ const q=$('find').value.trim().toLowerCase(),f=$('filter').value,g=$('group').value;
+ const a=(short?quick.map(id=>byId.get(id)):items).filter(i=>{
+   const r=answer(i.id);
+   return (!g||i.id[0]===g)&&(!q||Object.values(i).join(' ').toLowerCase().includes(q))&&(!f||(f==='issues'?issue(r):r.status===f));
+ });
+ $('short').classList.toggle('active',short);$('all').classList.toggle('active',!short);
+ $('st').textContent=(short?'按顺序体验':g?groups[g]:'全部 '+Object.keys(groups).length+' 个模块')+'　·　当前 '+a.length+' 项';
+ $('list').replaceChildren(...a.map(row));if(!a.length)$('list').append(el('p','','没有匹配的项目。点击「全部功能」可以清除筛选。'));counts();
+}
+function mode(yes){short=yes;$('group').value='';$('filter').value='';$('find').value='';render()}
+$('short').onclick=()=>mode(true);$('all').onclick=()=>mode(false);
+$('group').onchange=()=>{short=false;render()};$('filter').onchange=render;
+$('find').oninput=()=>{if($('find').value)short=false;render()};
+function bind(){
+ for(const k of ['alias','device','overall']){
+   $(k).value=form[k];$(k).readOnly=review;$(k).oninput=()=>{if(!review){form[k]=$(k).value;save()}};
+ }
+ $('return').hidden=!review;$('report').hidden=!review;
+ $('report').textContent='只读查看 · '+(form.alias||'未署名')+'。点击「回到我的记录」继续填写。';
+ $('msg').textContent=review?'正在查看外部反馈':'内容保留在本机';
+}
+function download(data,type,ext){
+ const link=document.createElement('a'),url=URL.createObjectURL(new Blob([data],{type}));
+ link.href=url;link.download='星落-'+version+'-'+(ext==='csv'?'功能清单':'体验反馈')+'-'+Date.now()+'.'+ext;
+ link.click();setTimeout(()=>URL.revokeObjectURL(url),15000);$('msg').textContent='已请求下载，请检查浏览器下载列表';
+}
+$('finish').onclick=$('export').onclick=()=>{
+ const values=Object.entries(form.answers).map(([id,v])=>[id,{...v,name:byId.get(id).name,group:byId.get(id).group}]);
+ download(JSON.stringify({...form,exported:new Date().toISOString(),answers:Object.fromEntries(values)},null,2),'application/json','json');
+};
+$('csv').onclick=()=>{
+ const rows=[['版本','编号','模块','功能','操作','观察点','技术抽测','体验结果','影响程度','反馈','代号','环境','总体感受']];
+ for(const i of items){const r=answer(i.id);rows.push([version,i.id,i.group,i.name,i.path,i.goal,i.verified,r.status,r.impact,r.note,form.alias,form.device,form.overall])}
+ const cell=s=>'"'+(/^[\s\uFEFF]*[=+@-]/.test(s)?"'":'')+s.replaceAll('"','""')+'"';
+ download('\uFEFF'+rows.map(r=>r.map(cell).join(',')).join('\r\n'),'text/csv;charset=utf-8','csv');
+};
+$('read').onclick=()=>$('open').click();
+$('open').onchange=async e=>{
+ const file=e.target.files[0];e.target.value='';if(!file)return;
+ try{
+   if(file.size>3000000)throw Error('文件过大');
+   const value=valid(JSON.parse(await file.text()));form=value;review=true;bind();mode(false);
+   if(Object.values(form.answers).some(issue)){$('filter').value='issues';render()}
+ }catch(err){alert('无法打开反馈，当前记录未更改。'+err.message)}
+};
+$('return').onclick=()=>{review=false;form=mine;bind();mode(true)};
+bind();render();
+</script></body></html>

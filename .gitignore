@@ -1,0 +1,8 @@
+.live-studio/
+.face-studio/
+.impact-studio/
+node_modules/
+*.log
+.env*
+*.zip
+recordings/
